@@ -3,7 +3,7 @@
  "short_name": "Overlooked",
  "description": "Small gifts for the shelter pets likely to wait longest for a home. Demo with simulated payments.",
  "lang": "en",
- "id": "./",
+ "id": "/overlooked-pets/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

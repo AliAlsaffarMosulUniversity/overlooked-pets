@@ -5,6 +5,7 @@
 <meta name="description" content="Overlooked: small gifts for the shelter pets likely to wait longest for a home.">
 <meta name="theme-color" content="#42204a">
 <link rel="manifest" href="manifest.json">
+<script>window.askInstall=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.askInstall=e;dispatchEvent(new Event("canask"))})</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -115,13 +116,18 @@ function pet(p){const[a,b]=COAT[p.coat],d=p.sp==='dog',h=p.name.length,eye=p.coa
 const inner=(p,x,y,s)=>pet(p).replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" `);
 $('#scene').innerHTML=`<svg viewBox="0 0 560 330" role="img" aria-label="Three shelter pets sitting in a pool of lamplight"><path d="M330 24 60 330h480z" fill="#ffb48f" opacity=".22"/><path d="M330 24 150 330h350z" fill="#ffb48f" opacity=".3"/><path d="M60 330V14q0-10 10-10h254" stroke="#6b3d74" stroke-width="8" fill="none"/><path d="M296 26h68l-16-22h-36z" fill="#ffb48f"/><ellipse cx="330" cy="28" rx="30" ry="7" fill="#fff3d6"/>${inner(P('Bintang','dog',88,'brown',{}),120,116,214)}${inner(P('Kopi','dog',62,'golden',{}),356,156,174)}${inner(P('Arang','cat',20,'black',{}),278,190,140)}</svg>`;
 /* ---------- install ---------- */
-let ask=null;const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,hideInstall=()=>document.querySelectorAll('.needinstall').forEach(x=>x.hidden=true);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>{ask=null;hideInstall()});if(isApp())hideInstall();
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,hideInstall=()=>document.querySelectorAll('.needinstall').forEach(x=>x.hidden=true);
+addEventListener('appinstalled',()=>{window.askInstall=null;hideInstall()});if(isApp())hideInstall();
 if('serviceWorker'in navigator&&(location.hostname.endsWith('github.io')||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const STEPS={ios:['iPhone or iPad',['Open this page in Safari.','Tap the Share button.','Choose Add to Home Screen, then tap Add.']],android:['Android phone or tablet',['Open this page in Chrome.','Tap the three dots at the top.','Choose Install app or Add to Home screen, then confirm.']],desktop:['Windows, Mac or Linux computer',['Open this page in Chrome or Edge.','Click the install icon at the end of the address bar.','Click Install.']]};
 const device=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
 function installHelp(){const d=device();dlg.innerHTML=`<div class="db"><h2 id="dt">Install Overlooked</h2><p>It gets its own icon, and the pages still open without a connection.</p>${[d,...Object.keys(STEPS).filter(k=>k!==d)].map((k,i)=>`<details ${i?'':'open'}><summary style="padding:12px 0;font-weight:700;cursor:pointer">${STEPS[k][0]}</summary><ol style="margin:0 0 8px;padding-left:22px">${STEPS[k][1].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}<div class="acts"><button class="btn alt" data-x>Close</button></div></div>`;if(!dlg.open)dlg.showModal()}
-async function install(){if(!ask)return installHelp();const a=ask;ask=null;a.prompt();await a.userChoice}
+const usePrompt=async()=>{const a=window.askInstall;window.askInstall=null;await a.prompt();await a.userChoice};
+/* One tap where the browser allows it: its own prompt, then the newer install call, then a short wait, then written steps. */
+async function install(b){if(window.askInstall)return usePrompt();
+ if(navigator.install){try{await navigator.install();hideInstall();return}catch(e){if(e.name==='AbortError')return}}
+ else if('onbeforeinstallprompt'in window){const t=b.textContent;b.disabled=true;b.textContent='Preparing…';await new Promise(r=>{addEventListener('canask',r,{once:true});setTimeout(r,2500)});b.disabled=false;b.textContent=t;if(window.askInstall)try{return await usePrompt()}catch{}}
+ installHelp()}
 /* ---------- views ---------- */
 function cards(){const q=$('#q').value.toLowerCase(),sp=$('#sp').value;let l=live().filter(p=>(!sp||p.sp===sp)&&(p.name+' '+p.shelter).toLowerCase().includes(q));
  l.sort($('#so').value==='gap'?(a,b)=>gap(b)-gap(a):(a,b)=>chance(b)-chance(a));
@@ -158,7 +164,7 @@ function method(){$('#m1').textContent=`The score is a short points list built f
 function draw(){cards();spread();ledger();queue();score()}
 const V=['pets','spread','shelter','ledger','method'];function route(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'pets';document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if('install'in d)install();else if(d.pet)openPet(d.pet);else if('x'in d)dlg.close();else if(d.go){if(dlg.open)dlg.close();location.hash=d.go}else if(d.amt){pending[0][1]=+d.amt;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t))}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if('install'in d)install(t);else if(d.pet)openPet(d.pet);else if('x'in d)dlg.close();else if(d.go){if(dlg.open)dlg.close();location.hash=d.go}else if(d.amt){pending[0][1]=+d.amt;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t))}
  else if(d.ok){S.pets.find(p=>p.id===d.ok).ok=1;save();draw()}else if(d.rej){S.pets=S.pets.filter(p=>p.id!==d.rej);save();draw()}
  else if(t.id==='toPay')pay(pending);else if(t.id==='paySpread')pay(spread());else if(t.id==='ok')approve();else if(t.id==='no')$('#pm').textContent='The card was declined. Nothing was charged and no pet was credited.';else if(t.id==='see')$('#list').scrollIntoView({behavior:'smooth'});else if(t.id==='reset'){S=seed();save();draw()}});
 ['q','sp','so'].forEach(i=>$('#'+i).addEventListener('input',cards));$('#gift').addEventListener('input',spread);
