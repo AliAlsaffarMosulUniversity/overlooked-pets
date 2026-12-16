@@ -13,7 +13,7 @@ Open `index.html` in a browser. There is nothing to install. To host it on GitHu
 The Method page checks that the website and the notebook give the same scores.
 
 ## Data
-The competition data is not in this repository and must not be added to it. All pets and shelters in the app are invented, and the drawings are original. The photos are public domain or CC0 images loaded from Wikimedia Commons; the Method page lists each source.
+The competition data is not in this repository and must not be added to it. All pets and shelters in the app are invented, and the drawings are original. The photos are public domain or CC0 images from Wikimedia Commons, kept in `photos/`; the Method page lists each source.
 
 ## Licence
 Code: MIT. Written documentation: CC BY 4.0.

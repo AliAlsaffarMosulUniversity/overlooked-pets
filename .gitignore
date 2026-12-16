@@ -2,3 +2,4 @@ site/index.html
 *.csv
 *.jpg
 /data/
+!photos/*.jpg
