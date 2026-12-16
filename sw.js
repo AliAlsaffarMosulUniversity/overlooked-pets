@@ -1,5 +1,5 @@
 // Overlooked: opens without a connection after the first visit
-const PREFIX="overlooked-",CACHE=PREFIX+"v4";
+const PREFIX="overlooked-",CACHE=PREFIX+"v5";
 const PRE=["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 // Other apps share this domain, so remove only this app's old caches.
