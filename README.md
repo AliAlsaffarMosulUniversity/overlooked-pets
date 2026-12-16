@@ -8,7 +8,7 @@ Open `index.html` in a browser. There is nothing to install. To host it on GitHu
 ## Rebuild after retraining
 1. Run `notebook/overlooked-training.ipynb` on Kaggle with the competition data attached.
 2. Download `overlooked_model.json` and save it as `site/model.json`.
-3. Run `cd site && python build.py model.json`, then copy `site/index.html` over the `index.html` in this folder.
+3. Run `cd site && python build.py model.json`, then move `site/index.html` over the `index.html` in this folder.
 
 The Method page checks that the website and the notebook give the same scores.
 
@@ -17,3 +17,6 @@ The competition data is not in this repository and must not be added to it. All 
 
 ## Licence
 Code: MIT. Written documentation: CC BY 4.0.
+
+## Install
+The app can be installed on phones and computers with the Install app button, and it opens offline after the first visit. After changing any file listed in `sw.js`, raise the version number in its `CACHE` name.
